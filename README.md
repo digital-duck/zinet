@@ -169,6 +169,7 @@ dot ones are offered only when Graphviz is installed).
 | `layer_violation` | error | a node depends on an application |
 | `cycle` | error | the dependency graph is not a DAG |
 | `orphan` | warning | a node with no deps and no dependents |
+| `duplicate_dep` | warning | a node lists the same dependency more than once |
 | `not_reducible` | error | optional (`--check reducible`): a concept or application with no primitive ancestor |
 | `disconnected` | warning | optional (`--check connected`): the graph is in more than one piece when edges are read as undirected |
 

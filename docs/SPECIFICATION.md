@@ -1,6 +1,6 @@
 # graph.yaml Specification (v1.0)
 
-This document specifies the `graph.yaml` format as implemented by zinet 0.2.2. The machine-readable
+This document specifies the `graph.yaml` format as implemented by zinet 0.3.0. The machine-readable
 schema is [`schemas/graph.schema.json`](../schemas/graph.schema.json), generated from the Pydantic
 models by `zinet schema`. If this document and the schema disagree, the schema is the reference
 for structure and this document is the reference for the rules that a schema cannot express.
@@ -34,7 +34,7 @@ field of the node.
 |---|---|---|
 | `primitives` | Irreducible leaves: built-in tools, parameters, variables, irreducible concepts | MUST have no `deps` |
 | `concepts` | Ideas, steps, or components composed from other nodes | MAY depend on primitives and concepts |
-| `applications` | Capstones: recipes, deployable systems, objectives, target concepts | MAY depend on any layer |
+| `applications` | Capstones: recipes, deployable systems, objectives, target concepts | MAY depend on primitives and concepts |
 
 Nothing MAY depend on an application (see rule V4). Applications are terminal in the DAG.
 
@@ -79,7 +79,7 @@ Edge types affect rendering and documentation only. Validation treats all edges 
 
 | Code | Rule |
 |---|---|
-| `duplicate_id` (V1) | Each id MUST be defined once in the document after imports are merged. |
+| `duplicate_id` (V1) | Each id MUST be defined once in the document after imports are merged. Reported by `validate` when the repeats are within one file; defined in two different files it is a load error (section 5). |
 | `unknown_dep` (V2) | Every entry in `deps` MUST name a defined id. |
 | `primitive_has_deps` (V3) | A node in `primitives` MUST have an empty `deps`. |
 | `layer_violation` (V4) | No node MAY list an application in its `deps`. |
@@ -89,7 +89,8 @@ Edge types affect rendering and documentation only. Validation treats all edges 
 
 | Code | Rule |
 |---|---|
-| `orphan` | A node with no `deps` and no dependents, in a document with more than one node. Warnings do not make a document invalid. |
+| `orphan` | A node with no `deps` and no dependents, in a document with more than one node. Reported once per id. Warnings do not make a document invalid. |
+| `duplicate_dep` | A node lists the same id more than once in `deps`. |
 
 ### Optional checks
 
@@ -110,9 +111,13 @@ or domain semantics. Those belong to the consuming tool.
 - `imports` entries are paths relative to the directory of the file that lists them.
 - Imports are resolved recursively. Each imported file is read with the same rules as the importing file.
 - Imported nodes are merged into their layers, in import order, before the importing file's own nodes.
-- Imported nodes keep their ids. There is no namespacing, so ids MUST be unique across the whole import tree.
-- Import cycles are an error.
+- Imported nodes keep their ids. There is no namespacing, so ids MUST be unique across the whole import tree. An id defined in two different files is a load error naming both files; the same id repeated inside one file loads and is reported by validation (V1).
+- A file reached through several import paths (for example `B` and `C` both importing `D`) is merged once.
+- Import cycles are an error, including a file that imports itself.
 - The resolved graph has no `imports`. Loading does not validate. Run validation separately.
+- Readers MUST report a file that is not valid YAML, or whose top level is not a mapping, as a load error that names the file. An empty file is an empty graph.
+- Readers MUST accept a `version` written as an unquoted number (`version: 1.0` is `"1.0"`) and a layer or `imports` key with no value (an empty list).
+- Load errors name the file and the field but do not repeat values taken from the file.
 
 Namespacing and optional imports are not in v1.0. They are on the maintainer's roadmap.
 
@@ -138,7 +143,7 @@ move to the key they belong to; a comment on an entry of a block `deps` list is 
 
 - Files are UTF-8. Non-ASCII labels and ids are written as-is.
 - Enum values are written as their lowercase string form (for example, `data_flow`).
-- Round-tripping a valid document through load, dump, and load produces an equal graph.
+- Round-tripping a valid document through load, dump, and load produces an equal graph. Values in `meta` that YAML has native types for, such as dates, keep their type.
 
 ---
 

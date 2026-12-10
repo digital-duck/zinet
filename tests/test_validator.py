@@ -86,3 +86,28 @@ def test_connected_check_reports_separate_pieces():
 def test_unknown_check_name_is_rejected():
     with pytest.raises(ValueError, match="unknown check"):
         validate(build(), checks=["nonsense"])
+
+
+def test_a_duplicated_isolated_id_has_one_orphan_warning():
+    graph = build(primitives=[{"id": "a"}, {"id": "a"}, {"id": "b"}, {"id": "c"}], concepts=[{"id": "k", "deps": ["b", "c"]}])
+    issues = validate(graph)
+    assert codes(issues, "error") == ["duplicate_id"]
+    assert [i.node for i in issues if i.code == "orphan"] == ["a"]
+
+
+def test_a_cycle_through_the_copies_of_a_duplicated_id_is_still_found():
+    graph = build(concepts=[{"id": "a", "deps": ["b"]}, {"id": "b", "deps": ["a"]}, {"id": "a"}])
+    assert codes(validate(graph), "error") == ["cycle", "duplicate_id"]
+
+
+def test_a_repeated_dependency_is_a_warning_not_an_error():
+    graph = build(primitives=[{"id": "a"}], concepts=[{"id": "c", "deps": ["a", "a"]}])
+    issues = validate(graph)
+    assert codes(issues, "error") == []
+    assert [(i.code, i.node) for i in issues if i.severity == "warning"] == [("duplicate_dep", "c")]
+    assert "'a'" in issues[0].message
+
+
+def test_a_dependency_listed_once_has_no_duplicate_dep_warning():
+    graph = build(primitives=[{"id": "a"}, {"id": "b"}], concepts=[{"id": "c", "deps": ["a", "b"]}])
+    assert validate(graph) == []

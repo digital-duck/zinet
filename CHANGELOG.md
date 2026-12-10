@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.0
+
+Loading and validation now agree with `docs/SPECIFICATION.md`. Several changes affect callers of `load_graph`.
+
+### Changed
+- **A duplicate id inside one file no longer makes `load_graph` raise.** `validate` reports it as `duplicate_id` (`zinet validate` exits 1 instead of 2). An id defined in two *different* files is still a load error, and the message now names the file that really defines each copy. Callers that relied on `load_graph` raising for duplicate ids must call `validate`. `slice_to`, `diff_graphs` and `Graph.index()` still raise `ValueError` on duplicates.
+- **A file reached through several import paths is merged once** (`A` imports `B` and `C`, both import `D`): it used to fail with a duplicate id error.
+- `version: 1.0` written without quotes is accepted as `"1.0"`; a layer or `imports` key with no value (a bare `primitives:`) is an empty list.
+- A top-level value that is not a mapping (`[]`, `0`, `''`) is now rejected; only an empty or comment-only file is an empty graph.
+- Dumping a graph (`dump_graph`, `to_yaml`, so also `zinet prettify` and `zinet slice`) keeps YAML-native `meta` values such as dates; they used to be turned into strings, so load, dump, load gave an unequal graph.
+- Load errors name the file and the field but no longer repeat values taken from the file.
+
+### Added
+- `validate` warns with `duplicate_dep` when a node lists the same dependency more than once (a warning, so no graph becomes invalid).
+- `zinet.io.yaml_error_text`.
+
+### Fixed
+- Malformed YAML exits 2 with one error line (file, line, column) instead of a traceback, in every command including `prettify` and `convert`.
+- A duplicated id's `orphan` warning is reported once, and a cycle through a duplicated id's copies is still found.
+- `docs/SPECIFICATION.md`: applications may depend on primitives and concepts (not on other applications), matching rule V4; the new load rules are written down. `CLAUDE.md` names the optional checks `reducible` / `connected`.
+
 ## 0.2.3
 
 - `zinet.click_helpers` (`click` is now a core dependency): `FullHelpGroup`, a `click.Group` that never truncates command summaries with "..." in `--help` (subgroups inherit it), `HELP_OPTION_NAMES` for `-h`/`--help`, and `version_option(package, prog_name)` for `-v`/`--version` (reads the installed distribution's version).

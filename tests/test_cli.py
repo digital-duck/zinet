@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from zinet.cli import main
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -41,3 +43,32 @@ def test_validate_strict_runs_the_optional_checks(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "not_reducible [root]" in out
     assert main(["validate", str(f), "--check", "connected"]) == 0
+
+
+@pytest.mark.parametrize("command", ["validate", "prettify", "render", "convert"])
+def test_malformed_yaml_exits_2_without_a_traceback(tmp_path, capsys, command):
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("primitives: [\n  - id: a\n")
+    assert main([command, str(bad)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("zinet: error:") and "Traceback" not in err
+
+
+@pytest.mark.parametrize("text", [
+    "primitives:\n  - id: a\n  - id: a\n",
+    "primitives:\n  - id: a\nconcepts:\n  - id: a\n",
+])
+def test_validate_reports_a_duplicate_id_within_one_file_with_exit_1(tmp_path, capsys, text):
+    f = tmp_path / "dup.yaml"
+    f.write_text(text)
+    assert main(["validate", str(f)]) == 1
+    out = capsys.readouterr().out
+    assert "error: duplicate_id [a]" in out and out.count("orphan [a]") == 1
+
+
+@pytest.mark.parametrize("command", [["slice", "{f}", "a"], ["diff", "{f}", "{f}"]])
+def test_slice_and_diff_on_duplicate_ids_exit_2_with_a_clear_message(tmp_path, capsys, command):
+    f = tmp_path / "dup.yaml"
+    f.write_text("primitives:\n  - id: a\n  - id: a\n")
+    assert main([part.format(f=f) for part in command]) == 2
+    assert "duplicate node id" in capsys.readouterr().err

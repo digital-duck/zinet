@@ -12,8 +12,10 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+import yaml
+
 from . import __version__
-from .io import dump_graph, load_graph, to_yaml
+from .io import dump_graph, load_graph, to_yaml, yaml_error_text
 from .prettify import prettify_file
 from .roundtrip import CommentStore, json_to_yaml, yaml_to_json
 from .render import BINARY_FORMATS, FORMATS, render
@@ -168,6 +170,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return args.handler(args)
     except KeyError as exc:
         print(f"zinet: error: {exc.args[0]}", file=sys.stderr)
+        return 2
+    except yaml.YAMLError as exc:  # a YAML file read outside load_graph (prettify, convert)
+        print(f"zinet: error: {yaml_error_text(exc)}", file=sys.stderr)
         return 2
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"zinet: error: {exc}", file=sys.stderr)

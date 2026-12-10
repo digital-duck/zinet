@@ -34,7 +34,7 @@ def validate(graph: Graph, *, checks: Iterable[str] = ()) -> list[Issue]:
     """Return all structural problems. Errors make a graph invalid; warnings are advisory.
 
     Errors: duplicate_id, unknown_dep, primitive_has_deps, layer_violation, cycle.
-    Warnings: orphan (a node with no dependencies and no dependents).
+    Warnings: orphan (a node with no dependencies and no dependents), duplicate_dep (a node lists the same dependency twice).
 
     `checks` turns on more checks, which are off by default so that a graph that is valid today stays valid:
 
@@ -69,17 +69,24 @@ def validate(graph: Graph, *, checks: Iterable[str] = ()) -> list[Issue]:
                     Issue("error", "layer_violation", f"depends on application {dep!r}; applications are capstones", node.id)
                 )
 
-    known_deps = {node.id: [dep for dep in node.deps if dep in layer_of] for node in nodes}
+    known_deps: dict[str, list[str]] = {}
+    for node in nodes:  # a duplicated id keeps the dependencies of every copy, so a cycle through a copy is still found
+        known_deps.setdefault(node.id, []).extend(dep for dep in node.deps if dep in layer_of)
     try:
         topological_order(known_deps)
     except CycleError as exc:
         issues.append(Issue("error", "cycle", str(exc)))
 
+    for node in nodes:
+        repeated = sorted(dep for dep, count in Counter(node.deps).items() if count > 1)
+        if repeated:
+            issues.append(Issue("warning", "duplicate_dep", f"lists {repeated} more than once in deps", node.id))
+
     referenced = {dep for node in nodes for dep in node.deps}
     if len(nodes) > 1:
-        for node in nodes:
-            if not node.deps and node.id not in referenced:
-                issues.append(Issue("warning", "orphan", "not connected to any other node", node.id))
+        orphans = dict.fromkeys(node.id for node in nodes if not node.deps and node.id not in referenced)  # once per id
+        for node_id in orphans:
+            issues.append(Issue("warning", "orphan", "not connected to any other node", node_id))
 
     if wanted:
         issues += _optional_issues(graph, wanted, has_cycle=any(i.code == "cycle" for i in issues))

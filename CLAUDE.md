@@ -34,7 +34,7 @@ Two independent halves share the package:
 1. **The zinet format** (operates on `schema.Graph`):
    `schema.py` (Pydantic models; unknown keys rejected, domain data only in opaque `meta`) → `io.py` (`load_graph` resolves
    `imports` by merging nodes without namespacing; it does **not** validate) → `validator.py` (returns `Issue` lists; optional
-   checks `not_reducible`/`disconnected` are off by default so existing graphs stay valid) → `transforms/` (`diff_graphs`,
+   checks `reducible`/`connected` (issue codes `not_reducible`/`disconnected`) are off by default so existing graphs stay valid) → `transforms/` (`diff_graphs`,
    `slice_to`) → `render.py` (DOT/Mermaid for a `Graph`; the `html`/`ascii` formats delegate to `zinet.vis`).
    `formats.py` detects GraphLang workflows and ConceptBook-dialect files by *content* so `load_graph` can explain them instead
    of raising a schema error. `prettify.py` + `roundtrip.py` do canonical formatting while harvesting and re-attaching YAML
