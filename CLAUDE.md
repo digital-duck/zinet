@@ -68,8 +68,8 @@ unique across the whole import tree. Domain-specific checks belong in back-ends,
 
 ## OpenSpec
 
-OpenSpec specs and changes for this repo live in the shared `graph-store` store (`~/openspec/graph-store`), not in this repo; `openspec/config.yaml` holds only the pointer. Use the `graph-store` skill (or the store README) for the rules. The ones that matter most:
+OpenSpec specs and changes for this repo live in this repo's own store (`~/openspec/graph-store/zinet`, id `zinet`), not in this repo; `openspec/config.yaml` holds only the pointer. Use the `graph-store` skill (or the store README) for the rules. The ones that matter most:
 
-- Changes are named `zinet__<kebab-change>` (two underscores), and capabilities `zinet/<capability>`. `openspec list` shows every repo's changes, so ignore the ones with another prefix.
-- Do not edit the store's `config.yaml` for zinet alone; it applies to every repo. Put zinet-specific constraints in this file.
+- Changes are named `<kebab-change>` with no repo prefix (the store is the namespace; older `zinet__...` names stay as they are), and capabilities are flat names (`<capability>`, no `zinet/` level). `openspec list` shows only this repo's changes.
+- zinet-specific context and rules may go in the store's own `openspec/config.yaml` (`~/openspec/graph-store/zinet/openspec/config.yaml`) or in this file.
 - Commit and push the store first, then this repo; OpenSpec never pulls or pushes. Name the change in code commits and docs, never a local path.
