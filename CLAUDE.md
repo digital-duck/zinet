@@ -50,6 +50,9 @@ Two independent halves share the package:
    `vis/data/cytoscape.min.js` and, when `dot` is available, precomputed expanded and collapsed-group layouts from `vis/dot.py`.
    `vis/select.py` trims big graphs (filters, neighbourhood, hidden kinds, hub edges, node cap).
 
+`openspec/` (subpackage, not imported by the core) reads OpenSpec artifacts (`reader.py`, standard library only) and builds the
+roadmap graph (`roadmap.py`); see `docs/GUIDE/openspec-roadmap.md`. Task lines are counted as the `openspec` CLI counts them.
+
 ## Characterization tests (behaviour-preservation contract)
 
 The algorithms, round-trip and vis code were moved in from copies in sibling apps. `tests/characterization/golden/*.json`

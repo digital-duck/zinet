@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+The graph.yaml format is unchanged.
+
+### Added
+- `zinet.openspec.reader`: an OpenSpec root's specs and changes (explore, proposal, design, tasks, spec deltas) as plain data.
+- `zinet.openspec.roadmap`: milestones from `openspec/milestones.yaml`, progress, a roadmap as a graph.yaml graph, and `load_roadmap` for display. See `docs/GUIDE/openspec-roadmap.md`.
+
 ## 0.3.0
 
 Loading and validation now agree with `docs/SPECIFICATION.md`. Several changes affect callers of `load_graph`.

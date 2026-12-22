@@ -159,6 +159,27 @@ and the collapsed arrangement, so the collapsed view is compact. GraphLang turns
 `default_layout` picks the arrangement the page's selector starts on (`"dot"`, `"dot horizontal"`, `"cose"`, `"grid"`, ...; the
 dot ones are offered only when Graphviz is installed).
 
+## OpenSpec roadmaps
+
+`zinet.openspec` reads the artifacts of an [OpenSpec](https://github.com/Fission-AI/OpenSpec) root (the folder holding
+`openspec/`) and adds what OpenSpec lacks: milestones. The core package does not import it. See
+[docs/GUIDE/openspec-roadmap.md](docs/GUIDE/openspec-roadmap.md) for the plan file and the graph.
+
+```python
+from pathlib import Path
+from zinet.openspec.reader import read_openspec
+from zinet.openspec.roadmap import load_roadmap, roadmap_text
+
+for change in read_openspec(".").changes:            # plain data: specs, changes, tasks, deltas
+    print(change.name, change.tasks_done, change.tasks_total)
+
+text, warnings = roadmap_text(".")                   # a graph.yaml graph; reading writes nothing
+Path("openspec/roadmap.graph.yaml").write_text(text)
+data = load_roadmap("openspec/roadmap.graph.yaml")   # milestones, specs, unassigned changes
+```
+
+A code repo that only points at a store (`store:` in `openspec/config.yaml`) holds no artifacts: pass the store's folder.
+
 ## Checks
 
 | Code | Severity | Meaning |
@@ -190,6 +211,7 @@ src/zinet/
   algorithms.py   graph algorithms on a plain networkx DiGraph (learning path, order, reducible, ...)
   render.py       DOT and Mermaid generation for zinet graphs, svg/png/pdf via `dot`
   vis/            drawing for any networkx graph: engines, `select`, `Style` (see "Drawing any graph")
+  openspec/       OpenSpec reader and roadmap graph (see "OpenSpec roadmaps")
   cli.py          the `zinet` command
 docs/SPECIFICATION.md   the graph.yaml format specification
 schemas/graph.schema.json   generated JSON Schema
