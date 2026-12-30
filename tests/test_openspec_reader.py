@@ -47,6 +47,16 @@ def test_archived_change_has_date_and_name(spec):
     assert change.documents["tasks"].path == "changes/archive/2026-12-10-add-greeting/tasks.md"
 
 
+def test_security_verify_and_review_are_documents_whose_boxes_are_not_tasks(tmp_path):
+    folder = tmp_path / "openspec" / "changes" / "handover"
+    folder.mkdir(parents=True)
+    for kind in ("review", "verify", "tasks", "security"):
+        (folder / f"{kind}.md").write_text("- [x] one\n- [ ] two\n", encoding="utf-8")
+    (change,) = read_openspec(tmp_path).changes
+    assert list(change.documents) == ["security", "tasks", "verify", "review"]
+    assert (change.tasks_done, change.tasks_total) == (1, 2)
+
+
 def test_scaffolded_change_without_markdown_is_listed(tmp_path):
     (tmp_path / "openspec" / "changes" / "fresh").mkdir(parents=True)
     (tmp_path / "openspec" / "changes" / "archive").mkdir()

@@ -12,7 +12,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DOCUMENTS = ("explore", "proposal", "design", "tasks")  # the `<change>/<kind>.md` files
+DOCUMENTS = ("explore", "proposal", "security", "design", "tasks", "verify", "review")  # the `<change>/<kind>.md` files
 
 _REQ = re.compile(r"^###\s+Requirement:\s*(.+?)\s*$")
 _SCEN = re.compile(r"^####\s+Scenario:\s*(.+?)\s*$")

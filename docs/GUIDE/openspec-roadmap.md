@@ -44,7 +44,7 @@ list item with a box, done only when the box holds `x`.
 
 | Layer | Nodes | Depends on |
 |---|---|---|
-| primitives | `doc:<change>/<explore\|proposal\|design\|tasks\|specs/capability>` | nothing |
+| primitives | `doc:<change>/<explore\|proposal\|security\|design\|tasks\|verify\|review\|specs/capability>` | nothing |
 | concepts | `change:<name>`, `spec:<capability>` | a change on its documents; a spec on the changes touching it |
 | applications | `milestone:<id>` | its changes |
 

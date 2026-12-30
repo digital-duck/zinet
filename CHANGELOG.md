@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+The graph.yaml format is unchanged.
+
+### Added
+- The OpenSpec reader and roadmap record a change's `security.md`, `verify.md` and `review.md` when present.
+
 ## 0.4.0
 
 The graph.yaml format is unchanged.
